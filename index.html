@@ -1,350 +1,1158 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Elite League Manager</title>
-<link href="https://cdn.jsdelivr.net/npm/chart.js" rel="stylesheet">
-<style>
-/* =======================
-   BASE STYLES
-======================= */
-body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 0;
-    background: #1e1e1e;
-    color: #fff;
-}
-body.light {
-    background: #f5f5f5;
-    color: #222;
-}
-header {
-    padding: 10px;
-    background: #111;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-body.light header { background: #ddd; }
-header h1 { margin: 0; font-size: 1.5em; }
-button { cursor: pointer; padding: 5px 10px; margin: 3px; border: none; border-radius: 3px; background: #ffb700; color: #000; }
-button:hover { opacity: 0.8; }
-.container { display: flex; flex-wrap: wrap; padding: 10px; }
-.card { background: #2c2c2c; margin: 10px; padding: 15px; border-radius: 8px; flex: 1 1 300px; }
-body.light .card { background: #fff; color: #222; }
-input, select { padding: 5px; margin: 3px 0; width: 100%; border-radius: 3px; border: 1px solid #ccc; }
-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-th, td { border: 1px solid #555; padding: 5px; text-align: center; }
-body.light th, body.light td { border: 1px solid #aaa; }
-.champion { background: #ffd70044 !important; }
-nav { text-align: center; margin: 10px; }
-nav button { margin: 0 5px; }
-.section { display: none; }
-.section.active { display: block; }
-img { vertical-align: middle; border-radius: 50%; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+    <title>Elite League Manager</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #111827;
+            --surface: #1f2937;
+            --surface-2: #374151;
+            --text: #f9fafb;
+            --muted: #cbd5e1;
+            --border: #4b5563;
+            --accent: #fbbf24;
+            --accent-strong: #f59e0b;
+            --danger: #ef4444;
+            --success: #22c55e;
+        }
+
+        body.light {
+            color-scheme: light;
+            --bg: #f3f4f6;
+            --surface: #ffffff;
+            --surface-2: #e5e7eb;
+            --text: #111827;
+            --muted: #475569;
+            --border: #cbd5e1;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 18px;
+            background: #0b1020;
+            border-bottom: 1px solid var(--border);
+        }
+
+        body.light header { background: #e2e8f0; }
+
+        header h1 {
+            margin: 0;
+            font-size: clamp(1.15rem, 3vw, 1.55rem);
+        }
+
+        nav {
+            display: flex;
+            overflow-x: auto;
+            gap: 6px;
+            padding: 10px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+
+        nav button {
+            flex: 0 0 auto;
+        }
+
+        button {
+            min-height: 38px;
+            margin: 3px;
+            padding: 8px 12px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: var(--accent);
+            color: #111827;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover { background: var(--accent-strong); }
+        button:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 3px solid rgba(59, 130, 246, 0.55);
+            outline-offset: 2px;
+        }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .secondary {
+            background: var(--surface-2);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .container {
+            width: min(1100px, 100%);
+            margin: 0 auto;
+            padding: 12px;
+        }
+
+        .card {
+            margin: 10px 0;
+            padding: clamp(14px, 3vw, 22px);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+        }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        h2, h3 { margin-top: 0; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 8px;
+            align-items: end;
+        }
+
+        label {
+            display: grid;
+            gap: 5px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        input, select {
+            width: 100%;
+            min-height: 40px;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 520px;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th, td {
+            border: 1px solid var(--border);
+            padding: 8px;
+            text-align: center;
+        }
+
+        th { background: var(--surface-2); }
+        .champion { background: rgba(251, 191, 36, 0.16); }
+
+        .team-mark {
+            display: inline-grid;
+            width: 28px;
+            height: 28px;
+            margin-right: 6px;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #111827;
+            font-size: 0.75rem;
+            font-weight: 800;
+            vertical-align: middle;
+        }
+
+        .team-mark img {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        #fixturesList {
+            display: grid;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .round-card {
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .fixture-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .fixture-row:first-of-type { border-top: 0; }
+        .fixture-row span:last-child { text-align: right; }
+
+        #statsChart {
+            width: 100%;
+            max-height: 360px;
+            border-radius: 8px;
+        }
+
+        #status {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            z-index: 20;
+            max-width: min(380px, calc(100vw - 32px));
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #1f2937;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: 180ms ease;
+        }
+
+        #status.show { opacity: 1; transform: translateY(0); }
+        #status.error { border-color: var(--danger); }
+        #status.success { border-color: var(--success); }
+
+        .empty {
+            padding: 18px;
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+        }
+
+        @media (max-width: 600px) {
+            header { align-items: flex-start; }
+            header button { flex: 0 0 auto; }
+            nav button { padding-inline: 10px; }
+            .container { padding: 6px; }
+            .card { margin: 6px 0; }
+        }
+    </style>
 </head>
 <body>
+    <header>
+        <h1>Elite League Manager</h1>
+        <button id="themeButton" class="secondary" type="button" aria-pressed="false">Toggle Theme</button>
+    </header>
 
-<header>
-    <h1>Elite League Manager</h1>
-    <button onclick="toggleTheme()">🌙 / ☀️ Toggle Theme</button>
-</header>
+    <nav aria-label="League sections">
+        <button type="button" data-section="leagueSection" aria-controls="leagueSection">League</button>
+        <button type="button" data-section="teamSection" aria-controls="teamSection">Teams</button>
+        <button type="button" data-section="playerSection" aria-controls="playerSection">Players</button>
+        <button type="button" data-section="matchSection" aria-controls="matchSection">Matches</button>
+        <button type="button" data-section="fixturesSection" aria-controls="fixturesSection">Fixtures</button>
+        <button type="button" data-section="chartSection" aria-controls="chartSection">Dashboard</button>
+    </nav>
 
-<nav>
-    <button onclick="showSection('leagueSection')">League</button>
-    <button onclick="showSection('teamSection')">Teams</button>
-    <button onclick="showSection('playerSection')">Players</button>
-    <button onclick="showSection('matchSection')">Matches</button>
-    <button onclick="showSection('fixturesSection')">Fixtures</button>
-    <button onclick="showSection('chartSection')">Dashboard</button>
-</nav>
+    <main class="container">
+        <section id="leagueSection" class="section active card" aria-labelledby="leagueHeading">
+            <h2 id="leagueHeading">Create or Switch League</h2>
+            <div class="form-grid">
+                <label for="leagueName">League name
+                    <input type="text" id="leagueName" maxlength="60" autocomplete="off">
+                </label>
+                <button type="button" id="createLeagueButton">Create League</button>
+                <label for="leagueSelector">Current league
+                    <select id="leagueSelector"></select>
+                </label>
+            </div>
+            <div class="button-row">
+                <button type="button" id="resetLeagueButton" class="secondary">Reset Current League</button>
+                <button type="button" id="deleteLeagueButton" class="danger">Delete Current League</button>
+            </div>
+        </section>
 
-<div class="container">
+        <section id="teamSection" class="section card" aria-labelledby="teamHeading">
+            <h2 id="teamHeading">Teams</h2>
+            <div class="form-grid">
+                <label for="teamName">Team name
+                    <input type="text" id="teamName" maxlength="60" autocomplete="off" aria-label="Team Name">
+                </label>
+                <label for="teamLogo">Logo URL (optional)
+                    <input type="url" id="teamLogo" maxlength="500" placeholder="https://example.com/logo.png">
+                </label>
+                <button type="button" id="addTeamButton">Add Team</button>
+            </div>
 
-<!-- LEAGUE SECTION -->
-<div id="leagueSection" class="section active card">
-    <h2>Create / Switch League</h2>
-    <input type="text" id="leagueName" placeholder="League Name">
-    <button onclick="createLeague()">Create League</button>
-    <select id="leagueSelector" onchange="switchLeague()"></select>
-    <button onclick="resetLeague()">Reset League</button>
-</div>
+            <h3>League Table</h3>
+            <div class="table-wrap">
+                <table id="leagueTable" aria-label="League standings">
+                    <thead>
+                        <tr>
+                            <th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th>
+                            <th>GF</th><th>GA</th><th>GD</th><th>Pts</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
 
-<!-- TEAM SECTION -->
-<div id="teamSection" class="section card">
-    <h2>Add Team</h2>
-    <input type="text" id="teamName" placeholder="Team Name">
-    <input type="text" id="teamLogo" placeholder="Logo URL (optional)">
-    <button onclick="addTeam()">Add Team</button>
+        <section id="playerSection" class="section card" aria-labelledby="playerHeading">
+            <h2 id="playerHeading">Players</h2>
+            <div class="form-grid">
+                <label for="playerName">Player name
+                    <input type="text" id="playerName" maxlength="60" autocomplete="off">
+                </label>
+                <label for="playerTeam">Team
+                    <select id="playerTeam"></select>
+                </label>
+                <button type="button" id="addPlayerButton">Add Player</button>
+            </div>
 
-    <h3>League Table</h3>
-    <table id="leagueTable">
-        <tr>
-            <th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th>
-        </tr>
-    </table>
-</div>
+            <h3>Top Scorers</h3>
+            <div class="table-wrap">
+                <table id="scorerTable" aria-label="Player statistics">
+                    <thead>
+                        <tr><th>Player</th><th>Team</th><th>Goals</th><th>Yellow</th><th>Red</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
 
-<!-- PLAYER SECTION -->
-<div id="playerSection" class="section card">
-    <h2>Add Player</h2>
-    <input type="text" id="playerName" placeholder="Player Name">
-    <select id="playerTeam"></select>
-    <button onclick="addPlayer()">Add Player</button>
+        <section id="matchSection" class="section card" aria-labelledby="matchHeading">
+            <h2 id="matchHeading">Record Match</h2>
+            <div class="form-grid">
+                <label for="teamA">Team A
+                    <select id="teamA"></select>
+                </label>
+                <label for="scoreA">Score A
+                    <input type="number" id="scoreA" min="0" max="99" step="1" inputmode="numeric">
+                </label>
+                <label for="teamB">Team B
+                    <select id="teamB"></select>
+                </label>
+                <label for="scoreB">Score B
+                    <input type="number" id="scoreB" min="0" max="99" step="1" inputmode="numeric">
+                </label>
+                <label for="goalPlayer">Goal player (optional)
+                    <select id="goalPlayer"></select>
+                </label>
+                <label for="goalCount">Goals
+                    <input type="number" id="goalCount" min="0" max="99" step="1" value="0" inputmode="numeric">
+                </label>
+                <label for="yellowCount">Yellow cards
+                    <input type="number" id="yellowCount" min="0" max="99" step="1" value="0" inputmode="numeric">
+                </label>
+                <label for="redCount">Red cards
+                    <input type="number" id="redCount" min="0" max="99" step="1" value="0" inputmode="numeric">
+                </label>
+            </div>
+            <button type="button" id="recordMatchButton">Record Match</button>
 
-    <h3>Top Scorers</h3>
-    <table id="scorerTable">
-        <tr>
-            <th>Player</th><th>Goals</th><th>Y</th><th>R</th>
-        </tr>
-    </table>
-</div>
+            <h3>Match History</h3>
+            <div class="table-wrap">
+                <table id="matchTable" aria-label="Match history">
+                    <thead>
+                        <tr><th>Team A</th><th>Score</th><th>Team B</th><th>Action</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
 
-<!-- MATCH SECTION -->
-<div id="matchSection" class="section card">
-    <h2>Record Match</h2>
-    <select id="teamA"></select> vs <select id="teamB"></select><br>
-    <input type="number" id="scoreA" placeholder="Score A">
-    <input type="number" id="scoreB" placeholder="Score B"><br>
-    <select id="goalPlayer"></select>
-    <input type="number" id="goalCount" placeholder="Goals">
-    <input type="number" id="yellowCount" placeholder="Yellow Cards">
-    <input type="number" id="redCount" placeholder="Red Cards"><br>
-    <button onclick="recordMatch()">Record Match</button>
-</div>
+        <section id="fixturesSection" class="section card" aria-labelledby="fixturesHeading">
+            <h2 id="fixturesHeading">Fixtures</h2>
+            <button type="button" id="generateFixturesButton">Generate Double Round-Robin</button>
+            <div id="fixturesList"></div>
+        </section>
 
-<!-- FIXTURES SECTION -->
-<div id="fixturesSection" class="section card">
-    <h2>Fixtures</h2>
-    <button onclick="generateFixtures()">Generate Fixtures</button>
-    <div id="fixturesList"></div>
-</div>
+        <section id="chartSection" class="section card" aria-labelledby="chartHeading">
+            <h2 id="chartHeading">Points Dashboard</h2>
+            <canvas id="statsChart" width="900" height="360" role="img" aria-label="League points bar chart"></canvas>
+        </section>
+    </main>
 
-<!-- CHART SECTION -->
-<div id="chartSection" class="section card">
-    <h2>Points Dashboard</h2>
-    <canvas id="statsChart" width="400" height="200"></canvas>
-</div>
+    <div id="status" role="status" aria-live="polite"></div>
 
-</div>
+    <script>
+        "use strict";
 
-<!-- MASTER SCRIPT -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-// ===============================
-// ELITE LEAGUE MANAGER - MASTER SCRIPT
-// ===============================
+        const STORAGE_KEY = "leagues";
+        const THEME_KEY = "leagueManagerTheme";
+        const CURRENT_KEY = "currentLeague";
 
-// ---------- STORAGE ----------
-let leagues = JSON.parse(localStorage.getItem("leagues")) || {};
-let currentLeague = null;
-let chart = null;
+        let leagues = loadLeagues();
+        let currentLeague = localStorage.getItem(CURRENT_KEY);
+        let statusTimer = null;
 
-// ---------- SAVE ----------
-function save() { localStorage.setItem("leagues", JSON.stringify(leagues)); }
-
-// ---------- CREATE LEAGUE ----------
-function createLeague() {
-    const name = document.getElementById("leagueName").value.trim();
-    if (!name) return alert("Enter league name");
-    if (!leagues[name]) {
-        leagues[name] = { teams: [], players: {}, fixtures: [] };
-    }
-    currentLeague = name;
-    document.getElementById("leagueName").value = "";
-    updateLeagueSelector();
-    loadLeague();
-    save();
-}
-
-// ---------- SWITCH LEAGUE ----------
-function switchLeague() {
-    currentLeague = document.getElementById("leagueSelector").value;
-    loadLeague();
-}
-
-// ---------- UPDATE SELECTOR ----------
-function updateLeagueSelector() {
-    const sel = document.getElementById("leagueSelector");
-    sel.innerHTML = "";
-    Object.keys(leagues).forEach(l => { sel.innerHTML += `<option value="${l}">${l}</option>`; });
-}
-
-// ---------- LOAD LEAGUE ----------
-function loadLeague() {
-    if (!currentLeague || !leagues[currentLeague]) return;
-    updateDropdowns();
-    updateTable();
-    updateScorers();
-    updateChart();
-    displayFixtures();
-}
-
-// ---------- ADD TEAM ----------
-function addTeam() {
-    if (!currentLeague) return alert("Create or select a league first");
-    let name = document.getElementById("teamName").value.trim();
-    let logo = document.getElementById("teamLogo")?.value.trim();
-    if (!name) return alert("Enter team name");
-    leagues[currentLeague].teams.push({ name, logo: logo || "https://via.placeholder.com/25", played: 0, won:0, draw:0, lost:0, gf:0, ga:0, gd:0, points:0 });
-    document.getElementById("teamName").value = "";
-    if(document.getElementById("teamLogo")) document.getElementById("teamLogo").value = "";
-    save();
-    loadLeague();
-}
-
-// ---------- ADD PLAYER ----------
-function addPlayer() {
-    if (!currentLeague) return;
-    let team = document.getElementById("playerTeam").value;
-    let name = document.getElementById("playerName").value.trim();
-    if (!name) return;
-    leagues[currentLeague].players[name] = { team, goals:0, y:0, r:0 };
-    document.getElementById("playerName").value = "";
-    save();
-    updatePlayerDropdown();
-}
-
-// ---------- UPDATE DROPDOWNS ----------
-function updateDropdowns() {
-    if (!currentLeague) return;
-    let teams = leagues[currentLeague].teams;
-    let A = document.getElementById("teamA");
-    let B = document.getElementById("teamB");
-    let P = document.getElementById("playerTeam");
-    if (!A) return;
-    A.innerHTML = B.innerHTML = P.innerHTML = "";
-    teams.forEach((t,i) => {
-        A.innerHTML += `<option value="${i}">${t.name}</option>`;
-        B.innerHTML += `<option value="${i}">${t.name}</option>`;
-        P.innerHTML += `<option value="${t.name}">${t.name}</option>`;
-    });
-    updatePlayerDropdown();
-}
-
-// ---------- UPDATE PLAYER DROPDOWN ----------
-function updatePlayerDropdown() {
-    if (!currentLeague) return;
-    let players = leagues[currentLeague].players;
-    let sel = document.getElementById("goalPlayer");
-    if (!sel) return;
-    sel.innerHTML = "";
-    Object.keys(players).forEach(p => { sel.innerHTML += `<option value="${p}">${p}</option>`; });
-}
-
-// ---------- RECORD MATCH ----------
-function recordMatch() {
-    if (!currentLeague) return;
-    let L = leagues[currentLeague];
-    let a = document.getElementById("teamA").value;
-    let b = document.getElementById("teamB").value;
-    let sA = parseInt(document.getElementById("scoreA").value);
-    let sB = parseInt(document.getElementById("scoreB").value);
-    if (a===b || isNaN(sA)||isNaN(sB)) return alert("Invalid match");
-    let A = L.teams[a], B = L.teams[b];
-    A.played++; B.played++;
-    A.gf += sA; A.ga += sB;
-    B.gf += sB; B.ga += sA;
-    if(sA>sB){ A.won++; B.lost++; A.points+=3;}
-    else if(sA<sB){ B.won++; A.lost++; B.points+=3;}
-    else{ A.draw++; B.draw++; A.points++; B.points++; }
-    A.gd = A.gf - A.ga; B.gd = B.gf - B.ga;
-    let player = document.getElementById("goalPlayer")?.value;
-    let g = parseInt(document.getElementById("goalCount")?.value)||0;
-    let y = parseInt(document.getElementById("yellowCount")?.value)||0;
-    let r = parseInt(document.getElementById("redCount")?.value)||0;
-    if(player && L.players[player]){ L.players[player].goals+=g; L.players[player].y+=y; L.players[player].r+=r; }
-    save(); loadLeague();
-}
-
-// ---------- UPDATE TABLE ----------
-function updateTable() {
-    if (!currentLeague) return;
-    let L = leagues[currentLeague];
-    let table = document.getElementById("leagueTable");
-    if (!table) return;
-    table.innerHTML = `<tr><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr>`;
-    L.teams.sort((a,b)=>b.points-a.points || b.gd-a.gd || b.gf-a.gf);
-    L.teams.forEach((t,i)=>{
-        let champ = i===0?"champion":"", badge=i===0?"🏆":"";
-        table.innerHTML += `<tr class="${champ}"><td><img src="${t.logo}" width="25"> ${t.name} ${badge}</td><td>${t.played}</td><td>${t.won}</td><td>${t.draw}</td><td>${t.lost}</td><td>${t.gf}</td><td>${t.ga}</td><td>${t.gd}</td><td>${t.points}</td></tr>`;
-    });
-}
-
-// ---------- FIXTURES ----------
-function generateFixtures() {
-    if (!currentLeague) return;
-    let L = leagues[currentLeague];
-    L.fixtures=[];
-    let round=1;
-    for(let i=0;i<L.teams.length;i++){
-        for(let j=i+1;j<L.teams.length;j++){
-            L.fixtures.push(`Matchday ${round++}: ${L.teams[i].name} vs ${L.teams[j].name}`);
-            L.fixtures.push(`Matchday ${round++}: ${L.teams[j].name} vs ${L.teams[i].name}`);
+        function makeId(prefix) {
+            if (window.crypto && crypto.randomUUID) return `${prefix}-${crypto.randomUUID()}`;
+            return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
         }
-    }
-    save();
-    displayFixtures();
-}
 
-function displayFixtures() {
-    if (!currentLeague) return;
-    let div=document.getElementById("fixturesList");
-    if(!div) return;
-    div.innerHTML="";
-    leagues[currentLeague].fixtures.forEach(f=>{ div.innerHTML+=`<p>${f}</p>`; });
-}
+        function normalizeTeam(team, index) {
+            return {
+                id: team.id || `team-${index}-${team.name || "unnamed"}`,
+                name: String(team.name || "").trim(),
+                logo: validLogoUrl(team.logo),
+                played: nonNegativeInt(team.played),
+                won: nonNegativeInt(team.won),
+                draw: nonNegativeInt(team.draw),
+                lost: nonNegativeInt(team.lost),
+                gf: nonNegativeInt(team.gf),
+                ga: nonNegativeInt(team.ga),
+                gd: nonNegativeInt(team.gd),
+                points: nonNegativeInt(team.points)
+            };
+        }
 
-// ---------- SCORERS ----------
-function updateScorers() {
-    if(!currentLeague) return;
-    let table=document.getElementById("scorerTable");
-    if(!table) return;
-    table.innerHTML=`<tr><th>Player</th><th>Goals</th><th>Y</th><th>R</th></tr>`;
-    Object.entries(leagues[currentLeague].players)
-        .sort((a,b)=>b[1].goals-a[1].goals)
-        .forEach(([name,data])=>{
-            table.innerHTML+=`<tr><td>${name}</td><td>${data.goals}</td><td>${data.y}</td><td>${data.r}</td></tr>`;
+        function normalizeLeague(raw) {
+            const teams = Array.isArray(raw?.teams) ? raw.teams.map(normalizeTeam).filter(team => team.name) : [];
+            const players = [];
+
+            if (Array.isArray(raw?.players)) {
+                raw.players.forEach((player, index) => {
+                    if (!player?.name) return;
+                    players.push({
+                        id: player.id || `player-${index}-${player.name}`,
+                        name: String(player.name).trim(),
+                        team: String(player.team || ""),
+                        goals: nonNegativeInt(player.goals),
+                        y: nonNegativeInt(player.y),
+                        r: nonNegativeInt(player.r)
+                    });
+                });
+            } else if (raw?.players && typeof raw.players === "object") {
+                Object.entries(raw.players).forEach(([name, player], index) => {
+                    players.push({
+                        id: `player-${index}-${name}`,
+                        name: String(name).trim(),
+                        team: String(player.team || ""),
+                        goals: nonNegativeInt(player.goals),
+                        y: nonNegativeInt(player.y),
+                        r: nonNegativeInt(player.r)
+                    });
+                });
+            }
+
+            return {
+                teams,
+                players,
+                fixtures: Array.isArray(raw?.fixtures) ? raw.fixtures : [],
+                matches: Array.isArray(raw?.matches) ? raw.matches : []
+            };
+        }
+
+        function loadLeagues() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                if (!saved || typeof saved !== "object" || Array.isArray(saved)) return {};
+                return Object.fromEntries(
+                    Object.entries(saved).map(([name, league]) => [name, normalizeLeague(league)])
+                );
+            } catch (error) {
+                console.warn("Could not read saved league data.", error);
+                return {};
+            }
+        }
+
+        function save() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(leagues));
+                if (currentLeague) localStorage.setItem(CURRENT_KEY, currentLeague);
+                return true;
+            } catch (error) {
+                console.error("Could not save league data.", error);
+                showStatus("Changes could not be saved because browser storage is unavailable.", "error");
+                return false;
+            }
+        }
+
+        function nonNegativeInt(value) {
+            const number = Number(value);
+            return Number.isInteger(number) && number >= 0 ? number : 0;
+        }
+
+        function validLogoUrl(value) {
+            if (!value) return "";
+            try {
+                const url = new URL(value);
+                return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+            } catch {
+                return "";
+            }
+        }
+
+        function getLeague() {
+            return currentLeague ? leagues[currentLeague] : null;
+        }
+
+        function showStatus(message, type = "") {
+            const status = document.getElementById("status");
+            status.textContent = message;
+            status.className = `show ${type}`.trim();
+            clearTimeout(statusTimer);
+            statusTimer = setTimeout(() => { status.className = ""; }, 3500);
+        }
+
+        function createLeague() {
+            const input = document.getElementById("leagueName");
+            const name = input.value.trim().replace(/\s+/g, " ");
+            if (!name) return showStatus("Enter a league name.", "error");
+            if (Object.keys(leagues).some(existing => existing.toLowerCase() === name.toLowerCase())) {
+                return showStatus("A league with that name already exists.", "error");
+            }
+            leagues[name] = { teams: [], players: [], fixtures: [], matches: [] };
+            currentLeague = name;
+            input.value = "";
+            save();
+            updateLeagueSelector();
+            loadLeague();
+            showStatus(`Created league "${name}".`, "success");
+        }
+
+        function updateLeagueSelector() {
+            const selector = document.getElementById("leagueSelector");
+            selector.replaceChildren();
+            const names = Object.keys(leagues).sort((a, b) => a.localeCompare(b));
+            if (!names.length) {
+                selector.append(new Option("No leagues", ""));
+                selector.disabled = true;
+                return;
+            }
+
+            selector.disabled = false;
+            names.forEach(name => selector.add(new Option(name, name)));
+            if (!currentLeague || !leagues[currentLeague]) currentLeague = names[0];
+            selector.value = currentLeague;
+        }
+
+        function switchLeague() {
+            currentLeague = document.getElementById("leagueSelector").value || null;
+            save();
+            loadLeague();
+        }
+
+        function loadLeague() {
+            updateLeagueSelector();
+            updateDropdowns();
+            updateTable();
+            updateScorers();
+            updateMatchHistory();
+            displayFixtures();
+            updateChart();
+        }
+
+        function addTeam() {
+            const league = getLeague();
+            if (!league) return showStatus("Create or select a league first.", "error");
+
+            const nameInput = document.getElementById("teamName");
+            const logoInput = document.getElementById("teamLogo");
+            const name = nameInput.value.trim().replace(/\s+/g, " ");
+            if (!name) return showStatus("Enter a team name.", "error");
+            if (league.teams.some(team => team.name.toLowerCase() === name.toLowerCase())) {
+                return showStatus("That team already exists in this league.", "error");
+            }
+            const rawLogo = logoInput.value.trim();
+            const logo = validLogoUrl(rawLogo);
+            if (rawLogo && !logo) return showStatus("Use a valid http:// or https:// logo URL.", "error");
+
+            league.teams.push({
+                id: makeId("team"),
+                name,
+                logo,
+                played: 0, won: 0, draw: 0, lost: 0, gf: 0, ga: 0, gd: 0, points: 0
+            });
+            nameInput.value = "";
+            logoInput.value = "";
+            save();
+            loadLeague();
+            showStatus(`Added ${name}.`, "success");
+        }
+
+        function addPlayer() {
+            const league = getLeague();
+            if (!league) return showStatus("Create or select a league first.", "error");
+
+            const nameInput = document.getElementById("playerName");
+            const name = nameInput.value.trim().replace(/\s+/g, " ");
+            const team = document.getElementById("playerTeam").value;
+            if (!name) return showStatus("Enter a player name.", "error");
+            if (!team) return showStatus("Add a team before adding a player.", "error");
+            if (league.players.some(player => player.team === team && player.name.toLowerCase() === name.toLowerCase())) {
+                return showStatus("That player is already on the team.", "error");
+            }
+
+            league.players.push({ id: makeId("player"), name, team, goals: 0, y: 0, r: 0 });
+            nameInput.value = "";
+            save();
+            updateScorers();
+            updatePlayerDropdown();
+            showStatus(`Added ${name}.`, "success");
+        }
+
+        function setSelectOptions(select, options, selectedValue) {
+            select.replaceChildren();
+            options.forEach(({ value, label }) => select.add(new Option(label, value)));
+            if (options.length && selectedValue !== undefined && options.some(option => option.value === selectedValue)) {
+                select.value = selectedValue;
+            }
+        }
+
+        function updateDropdowns() {
+            const league = getLeague();
+            const teamA = document.getElementById("teamA");
+            const teamB = document.getElementById("teamB");
+            const playerTeam = document.getElementById("playerTeam");
+            if (!league) {
+                [teamA, teamB, playerTeam].forEach(select => { setSelectOptions(select, []); select.disabled = true; });
+                setSelectOptions(document.getElementById("goalPlayer"), []);
+                return;
+            }
+
+            const options = league.teams.map(team => ({ value: team.name, label: team.name }));
+            const previousA = teamA.value;
+            const previousB = teamB.value;
+            const previousTeam = playerTeam.value;
+            [teamA, teamB, playerTeam].forEach(select => { select.disabled = options.length === 0; });
+            setSelectOptions(teamA, options, previousA);
+            setSelectOptions(teamB, options, previousB);
+            setSelectOptions(playerTeam, options, previousTeam);
+
+            if (teamA.options.length && (!teamA.value || teamA.value === teamB.value)) teamA.selectedIndex = 0;
+            if (teamB.options.length) {
+                const availableB = options.filter(option => option.value !== teamA.value);
+                if (availableB.length) setSelectOptions(teamB, availableB, previousB);
+            }
+            updatePlayerDropdown();
+        }
+
+        function updatePlayerDropdown() {
+            const league = getLeague();
+            const select = document.getElementById("goalPlayer");
+            if (!league) return setSelectOptions(select, []);
+
+            const teamA = document.getElementById("teamA").value;
+            const teamB = document.getElementById("teamB").value;
+            const previous = select.value;
+            const players = league.players
+                .filter(player => player.team === teamA || player.team === teamB)
+                .sort((a, b) => a.name.localeCompare(b.name));
+            setSelectOptions(select, [
+                { value: "", label: "No player selected" },
+                ...players.map(player => ({ value: player.id, label: `${player.name} (${player.team})` }))
+            ], previous);
+        }
+
+        function validNonNegativeScore(input) {
+            if (input.value === "") return null;
+            const number = Number(input.value);
+            return Number.isInteger(number) && number >= 0 && number <= 99 ? number : null;
+        }
+
+        function recordMatch() {
+            const league = getLeague();
+            if (!league) return showStatus("Create or select a league first.", "error");
+            if (league.teams.length < 2) return showStatus("Add at least two teams before recording a match.", "error");
+
+            const teamAName = document.getElementById("teamA").value;
+            const teamBName = document.getElementById("teamB").value;
+            const scoreA = validNonNegativeScore(document.getElementById("scoreA"));
+            const scoreB = validNonNegativeScore(document.getElementById("scoreB"));
+            if (!teamAName || !teamBName) return showStatus("Select both teams.", "error");
+            if (teamAName === teamBName) return showStatus("A team cannot play itself.", "error");
+            if (scoreA === null || scoreB === null) return showStatus("Enter whole-number scores from 0 to 99.", "error");
+
+            const teamA = league.teams.find(team => team.name === teamAName);
+            const teamB = league.teams.find(team => team.name === teamBName);
+            if (!teamA || !teamB) return showStatus("One of the selected teams no longer exists.", "error");
+
+            const goalCountInput = document.getElementById("goalCount");
+            const yellowInput = document.getElementById("yellowCount");
+            const redInput = document.getElementById("redCount");
+            const goalCount = validNonNegativeScore(goalCountInput);
+            const yellowCount = validNonNegativeScore(yellowInput);
+            const redCount = validNonNegativeScore(redInput);
+            if (goalCount === null || yellowCount === null || redCount === null) {
+                return showStatus("Player statistics must be whole numbers from 0 to 99.", "error");
+            }
+
+            const playerId = document.getElementById("goalPlayer").value;
+            const player = league.players.find(item => item.id === playerId);
+            if (goalCount > 0 && !player) return showStatus("Select the goal player or set goals to 0.", "error");
+            if (player && goalCount > 0) {
+                const playerScore = player.team === teamAName ? scoreA : player.team === teamBName ? scoreB : null;
+                if (playerScore === null) return showStatus("The selected player is not on either team.", "error");
+                if (goalCount > playerScore) return showStatus("Goal count cannot exceed the selected player's team score.", "error");
+            }
+
+            applyMatchStats(teamA, teamB, scoreA, scoreB);
+            if (player) {
+                player.goals += goalCount;
+                player.y += yellowCount;
+                player.r += redCount;
+            } else if (yellowCount > 0 || redCount > 0) {
+                return showStatus("Select a player to record cards.", "error");
+            }
+
+            league.matches.push({
+                id: makeId("match"),
+                teamA: teamAName,
+                teamB: teamBName,
+                scoreA,
+                scoreB,
+                playerId: player?.id || "",
+                goals: goalCount,
+                yellow: yellowCount,
+                red: redCount
+            });
+            scoreA && scoreB;
+            document.getElementById("scoreA").value = "";
+            document.getElementById("scoreB").value = "";
+            document.getElementById("goalCount").value = "0";
+            document.getElementById("yellowCount").value = "0";
+            document.getElementById("redCount").value = "0";
+            document.getElementById("goalPlayer").value = "";
+
+            save();
+            loadLeague();
+            showStatus("Match recorded.", "success");
+        }
+
+        function applyMatchStats(teamA, teamB, scoreA, scoreB) {
+            teamA.played++;
+            teamB.played++;
+            teamA.gf += scoreA;
+            teamA.ga += scoreB;
+            teamB.gf += scoreB;
+            teamB.ga += scoreA;
+
+            if (scoreA > scoreB) {
+                teamA.won++;
+                teamB.lost++;
+                teamA.points += 3;
+            } else if (scoreA < scoreB) {
+                teamB.won++;
+                teamA.lost++;
+                teamB.points += 3;
+            } else {
+                teamA.draw++;
+                teamB.draw++;
+                teamA.points++;
+                teamB.points++;
+            }
+            teamA.gd = teamA.gf - teamA.ga;
+            teamB.gd = teamB.gf - teamB.ga;
+        }
+
+        function undoMatch(matchId) {
+            const league = getLeague();
+            if (!league) return;
+            const index = league.matches.findIndex(match => match.id === matchId);
+            if (index < 0) return;
+            const match = league.matches[index];
+            const teamA = league.teams.find(team => team.name === match.teamA);
+            const teamB = league.teams.find(team => team.name === match.teamB);
+            if (!teamA || !teamB) {
+                league.matches.splice(index, 1);
+                save();
+                updateMatchHistory();
+                return;
+            }
+
+            reverseMatchStats(teamA, teamB, match.scoreA, match.scoreB);
+            if (match.playerId) {
+                const player = league.players.find(item => item.id === match.playerId);
+                if (player) {
+                    player.goals = Math.max(0, player.goals - nonNegativeInt(match.goals));
+                    player.y = Math.max(0, player.y - nonNegativeInt(match.yellow));
+                    player.r = Math.max(0, player.r - nonNegativeInt(match.red));
+                }
+            }
+            league.matches.splice(index, 1);
+            save();
+            loadLeague();
+            showStatus("Match removed.", "success");
+        }
+
+        function reverseMatchStats(teamA, teamB, scoreA, scoreB) {
+            teamA.played = Math.max(0, teamA.played - 1);
+            teamB.played = Math.max(0, teamB.played - 1);
+            teamA.gf = Math.max(0, teamA.gf - scoreA);
+            teamA.ga = Math.max(0, teamA.ga - scoreB);
+            teamB.gf = Math.max(0, teamB.gf - scoreB);
+            teamB.ga = Math.max(0, teamB.ga - scoreA);
+
+            if (scoreA > scoreB) {
+                teamA.won = Math.max(0, teamA.won - 1);
+                teamB.lost = Math.max(0, teamB.lost - 1);
+                teamA.points = Math.max(0, teamA.points - 3);
+            } else if (scoreA < scoreB) {
+                teamB.won = Math.max(0, teamB.won - 1);
+                teamA.lost = Math.max(0, teamA.lost - 1);
+                teamB.points = Math.max(0, teamB.points - 3);
+            } else {
+                teamA.draw = Math.max(0, teamA.draw - 1);
+                teamB.draw = Math.max(0, teamB.draw - 1);
+                teamA.points = Math.max(0, teamA.points - 1);
+                teamB.points = Math.max(0, teamB.points - 1);
+            }
+            teamA.gd = teamA.gf - teamA.ga;
+            teamB.gd = teamB.gf - teamB.ga;
+        }
+
+        function updateTable() {
+            const league = getLeague();
+            const tbody = document.querySelector("#leagueTable tbody");
+            tbody.replaceChildren();
+            if (!league || !league.teams.length) {
+                const row = tbody.insertRow();
+                const cell = row.insertCell();
+                cell.colSpan = 9;
+                cell.textContent = "No teams added yet.";
+                return;
+            }
+
+            const standings = [...league.teams].sort((a, b) =>
+                b.points - a.points ||
+                b.gd - a.gd ||
+                b.gf - a.gf ||
+                a.name.localeCompare(b.name)
+            );
+
+            standings.forEach((team, index) => {
+                const row = tbody.insertRow();
+                if (index === 0) row.className = "champion";
+                const nameCell = row.insertCell();
+                const mark = document.createElement("span");
+                mark.className = "team-mark";
+                if (team.logo) {
+                    const image = document.createElement("img");
+                    image.src = team.logo;
+                    image.alt = "";
+                    image.addEventListener("error", () => {
+                        mark.textContent = team.name.slice(0, 2).toUpperSpace();
+                    });
+                    mark.append(image);
+                } else {
+                    mark.textContent = team.name.slice(0, 2).toUpperCase();
+                }
+                nameCell.append(mark, document.createTextNode(team.name));
+                if (index === 0) nameCell.append(document.createTextNode(" 🏆"));
+
+                [team.played, team.won, team.draw, team.lost, team.gf, team.ga, team.gd, team.points]
+                    .forEach(value => row.insertCell().textContent = String(value));
+            });
+        }
+
+        function updateScorers() {
+            const league = getLeague();
+            const tbody = document.querySelector("#scorerTable tbody");
+            tbody.replaceChildren();
+            if (!league || !league.players.length) {
+                const row = tbody.insertRow();
+                const cell = row.insertCell();
+                cell.colSpan = 5;
+                cell.textContent = "No players added yet.";
+                return;
+            }
+
+            [...league.players]
+                .sort((a, b) => b.goals - a.goals || b.r - a.r || a.name.localeCompare(b.name))
+                .forEach(player => {
+                    const row = tbody.insertRow();
+                    [player.name, player.team, player.goals, player.y, player.r]
+                        .forEach(value => row.insertCell().textContent = String(value));
+                });
+        }
+
+        function updateMatchHistory() {
+            const league = getLeague();
+            const tbody = document.querySelector("#matchTable tbody");
+            tbody.replaceChildren();
+            if (!league || !league.matches.length) {
+                const row = tbody.insertRow();
+                const cell = row.insertCell();
+                cell.colSpan = 4;
+                cell.textContent = "No matches recorded yet.";
+                return;
+            }
+
+            [...league.matches].reverse().forEach(match => {
+                const row = tbody.insertRow();
+                row.insertCell().textContent = match.teamA;
+                row.insertCell().textContent = `${match.scoreA} - ${match.scoreB}`;
+                row.insertCell().textContent = match.teamB;
+                const actionCell = row.insertCell();
+                const undoButton = document.createElement("button");
+                undoButton.type = "button";
+                undoButton.className = "secondary";
+                undoButton.textContent = "Undo";
+                undoButton.addEventListener("click", () => undoMatch(match.id));
+                actionCell.append(undoButton);
+            });
+        }
+
+        function generateRoundRobin(teamNames) {
+            const teams = [...teamNames];
+            if (teams.length % 2) teams.push(null);
+
+            const rounds = [];
+            const total = teams.length;
+            for (let round = 0; round < total - 1; round++) {
+                const fixtures = [];
+                for (let index = 0; index < total / 2; index++) {
+                    const home = teams[index];
+                    const away = teams[total - 1 - index];
+                    if (home && away) {
+                        if (round % 2 === 0) fixtures.push({ home, away });
+                        else fixtures.push({ home: away, away: home });
+                    }
+                }
+                rounds.push(fixtures);
+                const fixed = teams[0];
+                const rest = teams.slice(1);
+                rest.unshift(rest.pop());
+                teams.splice(0, total, fixed, ...rest);
+            }
+            return rounds;
+        }
+
+        function generateFixtures() {
+            const league = getLeague();
+            if (!league) return showStatus("Create or select a league first.", "error");
+            if (league.teams.length < 2) return showStatus("Add at least two teams to generate fixtures.", "error");
+
+            const names = league.teams.map(team => team.name);
+            const firstLeg = generateRoundRobin(names);
+            league.fixtures = [];
+
+            firstLeg.forEach((fixtures, roundIndex) => {
+                fixtures.forEach(fixture => {
+                    league.fixtures.push({ round: roundIndex + 1, home: fixture.home, away: fixture.away });
+                });
+            });
+            firstLeg.forEach((fixtures, roundIndex) => {
+                fixtures.forEach(fixture => {
+                    league.fixtures.push({ round: firstLeg.length + roundIndex + 1, home: fixture.away, away: fixture.home });
+                });
+            });
+
+            save();
+            displayFixtures();
+            showStatus("Fixtures generated.", "success");
+        }
+
+        function displayFixtures() {
+            const league = getLeague();
+            const container = document.getElementById("fixturesList");
+            container.replaceChildren();
+            if (!league) return;
+
+            const validFixtures = league.fixtures.filter(fixture =>
+                fixture && typeof fixture === "object" && fixture.home && fixture.away
+            );
+            if (!validFixtures.length) {
+                const empty = document.createElement("div");
+                empty.className = "empty";
+                empty.textContent = "No fixtures generated.";
+                container.append(empty);
+                return;
+            }
+
+            const grouped = new Map();
+            validFixtures.forEach(fixture => {
+                const round = nonNegativeInt(fixture.round) || 1;
+                if (!grouped.has(round)) grouped.set(round, []);
+                grouped.get(round).push(fixture);
+            });
+
+            [...grouped.entries()].sort((a, b) => a[0] - b[0]).forEach(([round, fixtures]) => {
+                const roundCard = document.createElement("article");
+                roundCard.className = "round-card";
+                const heading = document.createElement("h3");
+                heading.textContent = `Matchday ${round}`;
+                roundCard.append(heading);
+
+                fixtures.forEach(fixture => {
+                    const row = document.createElement("div");
+                    row.className = "fixture-row";
+                    const home = document.createElement("span");
+                    const versus = document.createElement("strong");
+                    const away = document.createElement("span");
+                    home.textContent = fixture.home;
+                    versus.textContent = "vs";
+                    away.textContent = fixture.away;
+                    row.append(home, versus, away);
+                    roundCard.append(row);
+                });
+                container.append(roundCard);
+            });
+        }
+
+        function updateChart() {
+            const league = getLeague();
+            const canvas = document.getElementById("statsChart");
+            const context = canvas.getContext("2d");
+            const width = canvas.width;
+            const height = canvas.height;
+            context.clearRect(0, 0, width, height);
+
+            if (!league || !league.teams.length) {
+                context.fillStyle = getComputedStyle(document.body).getPropertyValue("--muted");
+                context.font = "20px Arial";
+                context.textAlign = "center";
+                context.fillText("No team data yet.", width / 2, height / 2);
+                return;
+            }
+
+            const teams = [...league.teams].sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
+            const maxPoints = Math.max(3, ...teams.map(team => team.points));
+            const padding = { left: 60, right: 20, top: 30, bottom: 80 };
+            const plotWidth = width - padding.left - padding.right;
+            const plotHeight = height - padding.top - padding.bottom;
+            const slotWidth = plotWidth / teams.length;
+            const barWidth = Math.min(90, slotWidth * 0.65);
+            const textColor = getComputedStyle(document.body).getPropertyValue("--text");
+            const borderColor = getComputedStyle(document.body).getPropertyValue("--border");
+            const accent = getComputedStyle(document.body).getPropertyValue("--accent");
+
+            context.strokeStyle = borderColor;
+            context.fillStyle = textColor;
+            context.lineWidth = 1;
+            context.font = "14px Arial";
+            context.textAlign = "right";
+            for (let tick = 0; tick <= maxPoints; tick++) {
+                const y = padding.top + plotHeight - (tick / maxPoints) * plotHeight;
+                context.beginPath();
+                context.moveTo(padding.left, y);
+                context.lineTo(width - padding.right, y);
+                context.stroke();
+                context.fillText(String(tick), padding.left - 8, y + 5);
+            }
+
+            teams.forEach((team, index) => {
+                const barHeight = (team.points / maxPoints) * plotHeight;
+                const x = padding.left + index * slotWidth + (slotWidth - barWidth) / 2;
+                const y = padding.top + plotHeight - barHeight;
+                context.fillStyle = accent;
+                context.fillRect(x, y, barWidth, barHeight);
+                context.fillStyle = textColor;
+                context.textAlign = "center";
+                context.fillText(String(team.points), x + barWidth / 2, Math.max(padding.top + 12, y - 8));
+                const shortName = team.name.length > 12 ? `${team.name.slice(0, 11)}...` : team.name;
+                context.save();
+                context.translate(x + barWidth / 2, height - padding.bottom + 18);
+                context.rotate(-0.45);
+                context.textAlign = "right";
+                context.fillText(shortName, 0, 0);
+                context.restore();
+            });
+        }
+
+        function showSection(id) {
+            document.querySelectorAll(".section").forEach(section => {
+                section.classList.toggle("active", section.id === id);
+            });
+            document.querySelectorAll("nav button").forEach(button => {
+                button.setAttribute("aria-current", button.dataset.section === id ? "page" : "false");
+            });
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle("light");
+            const light = document.body.classList.contains("light");
+            localStorage.setItem(THEME_KEY, light ? "light" : "dark");
+            document.getElementById("themeButton").setAttribute("aria-pressed", String(light));
+            updateChart();
+        }
+
+        function resetLeague() {
+            if (!currentLeague || !leagues[currentLeague]) return showStatus("Select a league first.", "error");
+            if (!confirm(`Reset "${currentLeague}" and remove all of its data?`)) return;
+            leagues[currentLeague] = { teams: [], players: [], fixtures: [], matches: [] };
+            save();
+            loadLeague();
+            showStatus(`Reset league "${currentLeague}".`, "success");
+        }
+
+        function deleteLeague() {
+            if (!currentLeague || !leagues[currentLeague]) return showStatus("Select a league first.", "error");
+            if (!confirm(`Delete "${currentLeague}" permanently?`)) return;
+            delete leagues[currentLeague];
+            currentLeague = Object.keys(leagues).sort((a, b) => a.localeCompare(b))[0] || null;
+            save();
+            updateLeagueSelector();
+            loadLeague();
+            showStatus("League deleted.", "success");
+        }
+
+        document.getElementById("createLeagueButton").addEventListener("click", createLeague);
+        document.getElementById("leagueSelector").addEventListener("change", switchLeague);
+        document.getElementById("addTeamButton").addEventListener("click", addTeam);
+        document.getElementById("addPlayerButton").addEventListener("click", addPlayer);
+        document.getElementById("recordMatchButton").addEventListener("click", recordMatch);
+        document.getElementById("generateFixturesButton").addEventListener("click", generateFixtures);
+        document.getElementById("resetLeagueButton").addEventListener("click", resetLeague);
+        document.getElementById("deleteLeagueButton").addEventListener("click", deleteLeague);
+        document.getElementById("themeButton").addEventListener("click", toggleTheme);
+        document.getElementById("teamA").addEventListener("change", () => {
+            updateDropdowns();
         });
-}
+        document.getElementById("teamB").addEventListener("change", updatePlayerDropdown);
+        document.querySelectorAll("nav button").forEach(button => {
+            button.addEventListener("click", () => showSection(button.dataset.section));
+        });
 
-// ---------- CHART ----------
-function updateChart() {
-    if(!currentLeague) return;
-    let ctx=document.getElementById("statsChart");
-    if(!ctx) return;
-    if(chart) chart.destroy();
-    chart=new Chart(ctx,{
-        type:'bar',
-        data:{labels:leagues[currentLeague].teams.map(t=>t.name),datasets:[{label:'Points',data:leagues[currentLeague].teams.map(t=>t.points),backgroundColor:'rgba(255,215,0,0.7)'}]}
-    });
-}
+        document.querySelectorAll("input").forEach(input => {
+            input.addEventListener("keydown", event => {
+                if (event.key === "Enter") {
+                    const button = input.closest("section")?.querySelector(".form-grid button");
+                    if (button) button.click();
+                }
+            });
+        });
 
-// ---------- UI HELPERS ----------
-function showSection(id){
-    document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
-    document.getElementById(id).classList.add("active");
-}
-function toggleTheme(){ document.body.classList.toggle("light"); }
-function resetLeague(){
-    if(!currentLeague) return;
-    if(confirm("Reset this league?")){
-        leagues[currentLeague]={teams:[],players:{},fixtures:[]};
-        save(); loadLeague();
-    }
-}
+        if (localStorage.getItem(THEME_KEY) === "light") {
+            document.body.classList.add("light");
+            document.getElementById("themeButton").setAttribute("aria-pressed", "true");
+        }
 
-// ---------- AUTO LOAD ----------
-updateLeagueSelector();
-if(Object.keys(leagues).length>0){
-    currentLeague=Object.keys(leagues)[0];
-    document.getElementById("leagueSelector").value=currentLeague;
-    loadLeague();
-}
-</script>
-
+        if (!currentLeague || !leagues[currentLeague]) {
+            currentLeague = Object.keys(leagues).sort((a, b) => a.localeCompare(b))[0] || null;
+        }
+        save();
+        showSection("leagueSection");
+        loadLeague();
+        window.addEventListener("resize", () => updateChart());
+    </script>
 </body>
 </html>
